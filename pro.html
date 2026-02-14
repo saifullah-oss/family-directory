@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Profile Directory</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f8f9fa;
+            --text-color: #333;
+            --active-color: #27ae60;
+            --late-color: #e74c3c;
+            --incoming-color: #f39c12;
+            --transfer-color: #9b59b6;
+        }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: auto; }
+        header { text-align: center; margin-bottom: 40px; }
+        h1 { color: var(--primary-color); font-weight: 300; margin-bottom: 10px; }
+        .stats-summary { font-size: 0.9em; color: #666; margin-bottom: 20px; }
+       
+        .search-container { position: sticky; top: 10px; z-index: 100; margin-bottom: 30px; }
+        #searchInput {
+            width: 100%; padding: 15px 25px; border-radius: 50px; border: 1px solid #ddd;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); font-size: 1.1em; outline: none;
+            transition: border-color 0.3s;
+        }
+        #searchInput:focus { border-color: var(--accent-color); }
+        .profile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
+        .card {
+            background: #fff; border-radius: 12px; padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-left: 5px solid #ccc;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+       
+        /* Status Colors */
+        .card.Active { border-left-color: var(--active-color); }
+        .card.Late { border-left-color: var(--late-color); }
+        .card.Incoming { border-left-color: var(--incoming-color); }
+        .card.Transfer { border-left-color: var(--transfer-color); }
+        .card-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px; border-bottom: 1px solid #f0f0f0; padding-bottom: 10px; }
+        .name { font-size: 1.2em; font-weight: 700; color: var(--primary-color); }
+        .status-badge { font-size: 0.75em; padding: 3px 10px; border-radius: 12px; color: #fff; font-weight: bold; text-transform: uppercase; }
+       
+        .Active .status-badge { background: var(--active-color); }
+        .Late .status-badge { background: var(--late-color); }
+        .Incoming .status-badge { background: var(--incoming-color); }
+        .Transfer .status-badge { background: var(--transfer-color); }
+        .info-row { display: flex; margin-bottom: 6px; font-size: 0.9em; }
+        .label { font-weight: 600; width: 100px; color: #777; flex-shrink: 0; }
+        .value { color: #333; }
+        .occ-badge { display: inline-block; margin-top: 10px; font-size: 0.8em; background: #eef2f7; padding: 4px 12px; border-radius: 4px; color: var(--accent-color); font-weight: 600; }
+        .no-results { text-align: center; grid-column: 1 / -1; padding: 50px; color: #999; display: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Profile Directory</h1>
+        <div class="stats-summary">Displaying 142 Total Profiles from Records</div>
+    </header>
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Search by name, occupation, status, or family member..." onkeyup="filterProfiles()">
+    </div>
+    <div class="profile-grid" id="profileGrid">
+        <!-- Profile cards will be generated here by JavaScript -->
+        <div id="noResults" class="no-results">No profiles found matching your search.</div>
+    </div>
+</div>
+<script>
+    // Full Data Extracted from Sources [1-8]
+    const profileData = [
+        { id: 1, status: "Late", name: "Abdul Awal", gender: "Male", father: "N/A", mother: "N/A", dob: "N/A", occ: "N/A" },
+        { id: 2, status: "Late", name: "Moyanar Ma", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "N/A" },
+        { id: 3, status: "Late", name: "Ashraf Uddin", gender: "Male", father: "Late. Abdul Awal", mother: "Moyanar Ma", dob: "N/A", occ: "N/A" },
+        { id: 4, status: "Incoming", name: "Nurronnahar", gender: "Female", father: "late. Abdul helim", mother: "Late. Afia Begum", dob: "24/08/1952", occ: "Housewife" },
+        { id: 5, status: "Active", name: "Nasir Uddin", gender: "Male", father: "Late. Ashraf uddin", mother: "Nurronnahar", dob: "10/8/1969", occ: "Teacher" },
+        { id: 6, status: "Active", name: "Shorif uddin", gender: "Male", father: "Late. Ashraf uddin", mother: "Nurronnahar", dob: "21/12/1976", occ: "Teacher" },
+        { id: 7, status: "Incoming", name: "Taslima Akter (Parvin)", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "Housewife" },
+        { id: 8, status: "Transfer", name: "Samira Akter Sauda", gender: "Female", father: "Shorif uddin", mother: "Taslima Akter (Parvin)", dob: "7/3/2006", occ: "Housewife" },
+        { id: 9, status: "Active", name: "Saifur Rahman Sani", gender: "Male", father: "Shorif uddin", mother: "Taslima Akter (Parvin)", dob: "N/A", occ: "Student" },
+        { id: 10, status: "Active", name: "Saad", gender: "Male", father: "Shorif uddin", mother: "Taslima Akter (Parvin)", dob: "N/A", occ: "Student" },
+        { id: 11, status: "Active", name: "Mahbubur Rahman", gender: "Male", father: "Late. Ashraf uddin", mother: "Nurronnahar", dob: "2/5/1982", occ: "Probashi" },
+        { id: 12, status: "Incoming", name: "Monika Akter", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "Housewife" },
+        { id: 13, status: "Active", name: "Sinha", gender: "Female", father: "Mahbubur Rahman", mother: "Monika Akter", dob: "N/A", occ: "Student" },
+        { id: 14, status: "Active", name: "Ibrahim Khalil", gender: "Male", father: "Late. Ashraf uddin", mother: "Nurronnahar", dob: "N/A", occ: "Govt Job" },
+        { id: 15, status: "Incoming", name: "Mursheda Khatun", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "Govt Job" },
+        { id: 16, status: "Active", name: "Nava", gender: "Female", father: "Ibrahim Khalil", mother: "Mursheda Khatun", dob: "N/A", occ: "Student" },
+        { id: 17, status: "Active", name: "Noha", gender: "Female", father: "Ibrahim Khalil", mother: "Mursheda Khatun", dob: "N/A", occ: "N/A" },
+        { id: 18, status: "Transfer", name: "Mahmuda Akter", gender: "Female", father: "Late. Ashraf uddin", mother: "Nurronnahar", dob: "N/A", occ: "Teacher" },
+        { id: 19, status: "1st Relative", name: "Mohibur Rahman", gender: "Male", father: "Habibur rahman", mother: "Mahmuda Akter", dob: "N/A", occ: "Student" },
+        { id: 20, status: "1st Relative", name: "Monira khatun", gender: "Female", father: "Habibur rahman", mother: "Mahmuda Akter", dob: "N/A", occ: "Housewife" },
+        { id: 21, status: "Transfer", name: "Sajeda khatun", gender: "Female", father: "Late. Ashraf uddin", mother: "Nurronnahar", dob: "7/9/1984", occ: "Housewife" },
+        { id: 22, status: "1st Relative", name: "Saifullah Sojib", gender: "Male", father: "Sobuj Mia", mother: "Sajeda khatun", dob: "16/12/2005", occ: "Student" },
+        { id: 23, status: "Active", name: "Azim uddin", gender: "Male", father: "Late. Abdul Awal", mother: "late .Moyanar Ma", dob: "30/05/1967", occ: "Farmer" },
+        { id: 24, status: "Incoming", name: "Nazma begum", gender: "Female", father: "Abdur rashid bepary", mother: "Mollika Khatun", dob: "20/08/1972", occ: "Housewife" },
+        { id: 25, status: "Active", name: "Najmul hoque Shohag", gender: "Male", father: "Azim uddin", mother: "Nazma begum", dob: "3/5/1991", occ: "Probashi" },
+        { id: 26, status: "Incoming", name: "Juma Akter", gender: "Female", father: "osm uddin", mother: "Monuara Begum", dob: "15/01/1997", occ: "Housewife" },
+        { id: 27, status: "Active", name: "Sakhafi", gender: "Male", father: "Najmul hoque Shohag", mother: "Juma Akter", dob: "13/10/2019", occ: "Student" },
+        { id: 28, status: "Active", name: "Rayhan Mia", gender: "Male", father: "Azim uddin", mother: "Nazma begum", dob: "20/12/1995", occ: "Govt Job" },
+        { id: 29, status: "Incoming", name: "Nusrat Jahan Shanta", gender: "Female", father: "Nazrul Islam", mother: "Nadira begum", dob: "2/10/2001", occ: "Housewife" },
+        { id: 30, status: "Active", name: "Rafid", gender: "Male", father: "Rayhan Mia", mother: "Nusrat Jahan Shanta", dob: "18/01/2021", occ: "Student" },
+        { id: 31, status: "Active", name: "Rafa", gender: "Female", father: "Rayhan Mia", mother: "Nusrat Jahan Shanta", dob: "9/8/2023", occ: "N/A" },
+        { id: 32, status: "Active", name: "Emran Mia", gender: "Male", father: "Azim uddin", mother: "Nazma begum", dob: "15/12/2000", occ: "Privet Job" },
+        { id: 33, status: "Late", name: "Late .Jiaul Hoque", gender: "Male", father: "N/A", mother: "N/A", dob: "N/A", occ: "N/A" },
+        { id: 34, status: "Incoming", name: "Jaydaa Khatun", gender: "Female", father: "Abdul Sattar", mother: "Rabeya khatun", dob: "20/06/1968", occ: "Housewife" },
+        { id: 35, status: "Active", name: "Billal Hossen", gender: "Male", father: "Late .Jiaul Hoque", mother: "Shamsunnahar (Jaheda Khatun)", dob: "25/05/1970", occ: "Buissnes" },
+        { id: 36, status: "Incoming", name: "Taslima Akter", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "Teacher" },
+        { id: 37, status: "Transfer", name: "Israt jahan  Bithi", gender: "Female", father: "Billal Hossen", mother: "Taslima Akter", dob: "19/04/1999", occ: "Housewife" },
+        { id: 38, status: "Combind Relative", name: "Arabi", gender: "Male", father: "Masud", mother: "Bithi", dob: "N/A", occ: "N/A" },
+        { id: 39, status: "Transfer", name: "Prithi", gender: "Female", father: "Billal Hossen", mother: "Taslima Akter", dob: "N/A", occ: "Housewife" },
+        { id: 40, status: "1st Relative", name: "Zabir hasan taher", gender: "Male", father: "Mehedi hasan Mim", mother: "Prithi", dob: "N/A", occ: "N/A" },
+        { id: 41, status: "Active", name: "Abdullah Al Ansari", gender: "Male", father: "Billal Hossen", mother: "Taslima Akter", dob: "N/A", occ: "Student" },
+        { id: 42, status: "Active", name: "Ismail Hossen", gender: "Male", father: "Late .Jiaul Hoque", mother: "Jaheda Khatun", dob: "N/A", occ: "Probashi" },
+        { id: 43, status: "Incoming", name: "Salma Khatun", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "Housewife" },
+        { id: 44, status: "Active", name: "Ikra", gender: "Female", father: "Ismail Hossen", mother: "Salma Khatun", dob: "19/08/", occ: "Student" },
+        { id: 45, status: "Active", name: "Asad Mia Nur", gender: "Male", father: "Late .Jiaul Hoque", mother: "Jaheda Khatun", dob: "N/A", occ: "Govt Job" },
+        { id: 46, status: "Incoming", name: "Lucky Akter", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "Housewife" },
+        { id: 47, status: "Active", name: "Nuri", gender: "Female", father: "Asad Mia Nur", mother: "Lucky Akter", dob: "N/A", occ: "Student" },
+        { id: 48, status: "Active", name: "Noushin", gender: "Female", father: "Asad Mia Nur", mother: "Lucky Akter", dob: "N/A", occ: "N/A" },
+        { id: 49, status: "Transfer", name: "Dilbar Parvin", gender: "Female", father: "Late .Jiaul Hoque", mother: "Jaheda Khatun", dob: "N/A", occ: "Housewife" },
+        { id: 50, status: "1st Relative", name: "Masud", gender: "Male", father: "Jahirul Hoque", mother: "Dilbar Parvin", dob: "N/A", occ: "Privet Job" },
+        { id: 51, status: "1st Relative", name: "Bappi", gender: "Female", father: "Jahirul Hoque", mother: "Dilbar Parvin", dob: "N/A", occ: "Privet Job" },
+        { id: 52, status: "1st Relative", name: "Setara Akter", gender: "Female", father: "Jahirul Hoque", mother: "Dilbar Parvin", dob: "N/A", occ: "Housewife" },
+        { id: 53, status: "Transfer", name: "Jesminn", gender: "Female", father: "Late .Jiaul Hoque", mother: "Jaheda Khatun", dob: "N/A", occ: "Housewife" },
+        { id: 54, status: "1st Relative", name: "Sumaya Binte kamrul", gender: "Female", father: "Late. Kamrul islam", mother: "Jesminn", dob: "N/A", occ: "Student" },
+        { id: 55, status: "1st Relative", name: "Khairul Islam Zisan", gender: "Male", father: "Late. Kamrul islam", mother: "Jesminn", dob: "N/A", occ: "Student" },
+        { id: 56, status: "1st Relative", name: "Ehsanul Hoque", gender: "Male", father: "Late. Kamrul islam", mother: "Jesminn", dob: "N/A", occ: "Student" },
+        { id: 57, status: "Transfer", name: "Tasmin Akter", gender: "Female", father: "Late .Jiaul Hoque", mother: "Jaheda Khatun", dob: "N/A", occ: "Housewife" },
+        { id: 58, status: "1st Relative", name: "Jerin", gender: "Female", father: "Babul Mia", mother: "Tasmin Akter", dob: "N/A", occ: "Student" },
+        { id: 59, status: "1st Relative", name: "Erin", gender: "Female", father: "Babul Mia", mother: "Tasmin Akter", dob: "N/A", occ: "Student" },
+        { id: 60, status: "1st Relative", name: "Tarin", gender: "Female", father: "Babul Mia", mother: "Tasmin Akter", dob: "N/A", occ: "Student" },
+        { id: 61, status: "Transfer", name: "Monira Akter Shikha", gender: "Female", father: "Late .Jiaul Hoque", mother: "Jaheda Khatun", dob: "6/6/1989", occ: "Housewife" },
+        { id: 62, status: "1st Relative", name: "Mahmudul islam Shishir", gender: "Male", father: "Shohel", mother: "Monira Akter Shikha", dob: "N/A", occ: "Student" },
+        { id: 63, status: "1st Relative", name: "Shaharia Islam Abid", gender: "Male", father: "Shohel", mother: "Monira Akter Shikha", dob: "N/A", occ: "Student" },
+        { id: 64, status: "Late", name: "Saiful Hoque", gender: "Male", father: "N/A", mother: "N/A", dob: "N/A", occ: "N/A" },
+        { id: 65, status: "Incoming", name: "Jubeda Khatun", gender: "Female", father: "Kolim Uddin master", mother: "Jomila Khatun", dob: "24/05/1995", occ: "Housewife" },
+        { id: 66, status: "Active", name: "Jahidul Hoque", gender: "Male", father: "Late. Saiful Hoque", mother: "Jubeda Khatun", dob: "15/01/1980", occ: "Buissnes" },
+        { id: 67, status: "Incoming", name: "Zakia Parvin", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "Housewife" },
+        { id: 68, status: "Active", name: "Sabria hoque faiza", gender: "Female", father: "Jahidul Hoque", mother: "Zakia Parvin", dob: "16/08/2006", occ: "Student" },
+        { id: 69, status: "Active", name: "Tasnim farin", gender: "Female", father: "Jahidul Hoque", mother: "Zakia Parvin", dob: "N/A", occ: "Student" },
+        { id: 70, status: "Active", name: "Nazrul Islam", gender: "Male", father: "Late. Saiful Hoque", mother: "Jubeda Khatun", dob: "N/A", occ: "Probashi" },
+        { id: 71, status: "Incoming", name: "Halima akter", gender: "Female", father: "Laye. Rusmot Ali", mother: "Late .fulesa banu", dob: "22/07/1978", occ: "Housewife" },
+        { id: 72, status: "Active", name: "Jannatul nayem Smrity", gender: "Female", father: "Nazrul Islam", mother: "Halima akter", dob: "10/10/2000", occ: "Student" },
+        { id: 73, status: "Active", name: "Jahanara Ety", gender: "Female", father: "Nazrul Islam", mother: "Halima akter", dob: "N/A", occ: "Student" },
+        { id: 74, status: "Transfer", name: "Milon Akter", gender: "Female", father: "Late. Saiful Hoque", mother: "Jubeda Khatun", dob: "N/A", occ: "Govt Job" },
+        { id: 75, status: "1st Relative", name: "Hridy", gender: "Female", father: "Baqui", mother: "Milon Akter", dob: "N/A", occ: "Housewife" },
+        { id: 76, status: "2nd Relative", name: "Alvi", gender: "Female", father: "N/A", mother: "Hridy", dob: "N/A", occ: "Student" },
+        { id: 77, status: "1st Relative", name: "Opu", gender: "Male", father: "Baqui", mother: "Milon Akter", dob: "N/A", occ: "Privet Job" },
+        { id: 78, status: "Transfer", name: "Ratan Akter", gender: "Female", father: "Late. Saiful Hoque", mother: "Jubeda Khatun", dob: "N/A", occ: "Housewife" },
+        { id: 79, status: "1st Relative", name: "Ataher Shihab Dipu", gender: "Male", father: "N/A", mother: "Ratan Akter", dob: "N/A", occ: "Student" },
+        { id: 80, status: "1st Relative", name: "Nishat Naza", gender: "Female", father: "N/A", mother: "Ratan Akter", dob: "N/A", occ: "Student" },
+        { id: 81, status: "Active", name: "Sumaya Hoque Juma", gender: "Female", father: "Late. Saiful Hoque", mother: "Jubeda Khatun", dob: "1/1/1988", occ: "Unemployed" },
+        { id: 82, status: "Transfer", name: "Ruma Akter", gender: "Female", father: "Late. Saiful Hoque", mother: "Jubeda Khatun", dob: "N/A", occ: "Housewife" },
+        { id: 83, status: "1st Relative", name: "Rijon", gender: "Male", father: "Rukon uddin", mother: "Ruma Akter", dob: "N/A", occ: "Probashi" },
+        { id: 84, status: "1st Relative", name: "Rafa", gender: "Female", father: "Rukon uddin", mother: "Ruma Akter", dob: "N/A", occ: "Student" },
+        { id: 85, status: "Active", name: "Jamshed Ali Mia", gender: "Male", father: "late. Abdul Hi", mother: "late. Amena Khatun", dob: "10/9/1952", occ: "Politician" },
+        { id: 86, status: "Incoming", name: "Anwara Parvin (Bedena Khatun)", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "Housewife" },
+        { id: 87, status: "Active", name: "Abul kalam Azad (Sumon Mia)", gender: "Male", father: "Jamshed Ali", mother: "Anwara Parvin (Bedena Khatun)", dob: "2/2/1983", occ: "Unemployed" },
+        { id: 88, status: "Incoming", name: "Kamrun nahar (Nila Akter)", gender: "Female", father: "Late. Shahid ullah", mother: "Dolena khatun", dob: "10/9/1987", occ: "Housewife" },
+        { id: 89, status: "Active", name: "Sabit", gender: "Male", father: "Sumon Mia", mother: "Nila Akter", dob: "N/A", occ: "Student" },
+        { id: 90, status: "Active", name: "sama", gender: "Female", father: "Sumon Mia", mother: "Nila Akter", dob: "N/A", occ: "Student" },
+        { id: 91, status: "Active", name: "Farhan Jamil Emon", gender: "Male", father: "Jamshed Ali", mother: "Bedena Khatun", dob: "N/A", occ: "Probashi" },
+        { id: 92, status: "Transfer", name: "Jasmin", gender: "Female", father: "Jamshed Ali", mother: "Bedena Khatun", dob: "N/A", occ: "Govt Job" },
+        { id: 93, status: "Late", name: "Abdul Mannan", gender: "Male", father: "N/A", mother: "N/A", dob: "N/A", occ: "N/A" },
+        { id: 94, status: "Late", name: "Khueseda khatun", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "N/A" },
+        { id: 95, status: "Active", name: "Anisur Rahman", gender: "Male", father: "Late .Abdul Mannan", mother: "late .Khurseda khatun", dob: "10/8/1966", occ: "Teacher" },
+        { id: 96, status: "Incoming", name: "Aklima Akter", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "Housewife" },
+        { id: 97, status: "Active", name: "Ashikur Rhman", gender: "Male", father: "Anisur Rahman", mother: "Aklima Akter", dob: "N/A", occ: "Probashi" },
+        { id: 98, status: "Active", name: "Saziya Rahamn Setu", gender: "Female", father: "Anisur Rahman", mother: "Aklima Akter", dob: "N/A", occ: "Student" },
+        { id: 99, status: "Active", name: "Mahbubur Rahman Manik", gender: "Male", father: "Late .Abdul Mannan", mother: "late .Khueseda khatun", dob: "30/04/1973", occ: "Probashi" },
+        { id: 100, status: "Incoming", name: "Aklima Akter", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "Housewife" },
+        { id: 101, status: "Active", name: "Nabil rahman", gender: "Male", father: "Mahbubur Rahman Manik", mother: "Aklima Akter", dob: "N/A", occ: "Student" },
+        { id: 102, status: "Active", name: "Marjana mahi", gender: "Female", father: "Mahbubur Rahman Manik", mother: "Aklima Akter", dob: "N/A", occ: "Student" },
+        { id: 103, status: "Transfer", name: "Begum", gender: "Female", father: "Late .Abdul Mannan", mother: "late .Khueseda khatun", dob: "N/A", occ: "Housewife" },
+        { id: 104, status: "1st Relative", name: "Roni", gender: "Male", father: "N/A", mother: "Begum", dob: "N/A", occ: "Privet Job" },
+        { id: 105, status: "1st Relative", name: "Sumon Mia", gender: "Male", father: "N/A", mother: "Begum", dob: "N/A", occ: "Probashi" },
+        { id: 106, status: "1st Relative", name: "Rimon", gender: "Male", father: "N/A", mother: "Begum", dob: "N/A", occ: "Privet Job" },
+        { id: 107, status: "1st Relative", name: "Sadiya", gender: "Female", father: "N/A", mother: "Begum", dob: "N/A", occ: "Student" },
+        { id: 108, status: "1st Relative", name: "Asma", gender: "Female", father: "N/A", mother: "Begum", dob: "N/A", occ: "Housewife" },
+        { id: 109, status: "1st Relative", name: "1xxx", gender: "Female", father: "N/A", mother: "Begum", dob: "N/A", occ: "Housewife" },
+        { id: 110, status: "Transfer", name: "Rina Khatun", gender: "Female", father: "Late .Abdul Mannan", mother: "late .Khueseda khatun", dob: "N/A", occ: "Housewife" },
+        { id: 111, status: "1st Relative", name: "Liza Akter", gender: "Female", father: "Mohshin ratan", mother: "Rina Khatun", dob: "N/A", occ: "Student" },
+        { id: 112, status: "1st Relative", name: "Ratul", gender: "Male", father: "Mohshin ratan", mother: "Rina Khatun", dob: "N/A", occ: "Student" },
+        { id: 113, status: "Transfer", name: "Shirin Akter", gender: "Female", father: "Late .Abdul Mannan", mother: "late .Khueseda khatun", dob: "N/A", occ: "Housewife" },
+        { id: 114, status: "1st Relative", name: "Rifat", gender: "Male", father: "N/A", mother: "Shirin Akter", dob: "N/A", occ: "Student" },
+        { id: 115, status: "1st Relative", name: "Sanjida Rahman", gender: "Female", father: "N/A", mother: "Shirin Akter", dob: "N/A", occ: "Student" },
+        { id: 116, status: "Active", name: "Jalal Uddin", gender: "Male", father: "late .Bojlur rahman", mother: "Late.Anwara khatun", dob: "2/2/1978", occ: "Buissnes" },
+        { id: 117, status: "Incoming", name: "Modina Khatun", gender: "Female", father: "Late .Fozlur rahman", mother: "Late. Ambia khatun", dob: "1/6/1974", occ: "Housewife" },
+        { id: 118, status: "Active", name: "Soaib Ahmed Shanto", gender: "Male", father: "Jalal Uddin", mother: "Modina Khatun", dob: "23/09/1999", occ: "Teacher" },
+        { id: 119, status: "Active", name: "Mubarak Ahmed", gender: "Male", father: "Jalal Uddin", mother: "Modina Khatun", dob: "N/A", occ: "Student" },
+        { id: 120, status: "Active", name: "lamia", gender: "Female", father: "Jalal Uddin", mother: "Modina Khatun", dob: "N/A", occ: "Student" },
+        { id: 121, status: "Active", name: "Helal uddin", gender: "Male", father: "late .Bojlur rahman", mother: "Late.Anwara khatun", dob: "N/A", occ: "Privet Job" },
+        { id: 122, status: "Incoming", name: "Hajera Khatun", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "Housewife" },
+        { id: 123, status: "Active", name: "Mithila farjana Bristy", gender: "Female", father: "Helal Uddin", mother: "Hajera Khatun", dob: "17/02/2004", occ: "Student" },
+        { id: 124, status: "Active", name: "pias", gender: "Male", father: "Helal mia", mother: "Hajera Khatun", dob: "N/A", occ: "Student" },
+        { id: 125, status: "Active", name: "Jillur Rahman", gender: "Male", father: "late .Bojlur rahman", mother: "Late.Anwara khatun", dob: "5/5/1983", occ: "Farmer" },
+        { id: 126, status: "Incoming", name: "Muslima khatun", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "Housewife" },
+        { id: 127, status: "Active", name: "Rabbi", gender: "Male", father: "Jillur Rahman", mother: "Muslima khatun", dob: "N/A", occ: "Student" },
+        { id: 128, status: "Active", name: "Ziahd", gender: "Male", father: "Jillur Rahman", mother: "Muslima khatun", dob: "N/A", occ: "Student" },
+        { id: 129, status: "Active", name: "rabbir soto bhai", gender: "Male", father: "Jillur Rahman", mother: "Muslima khatun", dob: "N/A", occ: "N/A" },
+        { id: 130, status: "Transfer", name: "Bokula khatun", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "Housewife" },
+        { id: 131, status: "Incoming", name: "Asia Khatun (Khaleda begum)", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "Housewife" },
+        { id: 132, status: "Active", name: "Golap Mia", gender: "Male", father: "late .Abdul Hanaan", mother: "Asia Khatun (Khaleda begum)", dob: "7/1/1984", occ: "Farmer" },
+        { id: 133, status: "Incoming", name: "Sahnaz begum", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "Housewife" },
+        { id: 134, status: "Active", name: "Sumaiya", gender: "Female", father: "Golap Mia", mother: "Sahnaz begum", dob: "N/A", occ: "Student" },
+        { id: 135, status: "Active", name: "Shamanta", gender: "Female", father: "Golap Mia", mother: "Sahnaz begum", dob: "N/A", occ: "Student" },
+        { id: 136, status: "Active", name: "1x", gender: "Female", father: "Golap Mia", mother: "Sahnaz begum", dob: "N/A", occ: "N/A" },
+        { id: 137, status: "Active", name: "2x", gender: "Female", father: "Golap Mia", mother: "Sahnaz begum", dob: "N/A", occ: "N/A" },
+        { id: 138, status: "Active", name: "Irsail Mia", gender: "Male", father: "late .Abdul Hanaan", mother: "Asia Khatun (Khaleda begum)", dob: "N/A", occ: "Probashi" },
+        { id: 139, status: "Incoming", name: "N/A", gender: "Female", father: "N/A", mother: "N/A", dob: "N/A", occ: "Housewife" },
+        { id: 140, status: "Active", name: "Mahin", gender: "Male", father: "Irsail Mia", mother: "N/A", dob: "N/A", occ: "Student" },
+        { id: 141, status: "Active", name: "Aysha Akter", gender: "Female", father: "late .Abdul Hanaan", mother: "Asia Khatun (Khaleda begum)", dob: "3/1/1974", occ: "N/A" },
+        { id: 142, status: "Transfer", name: "Robi Akter", gender: "Female", father: "late .Abdul Hanaan", mother: "Asia Khatun (Khaleda begum)", dob: "N/A", occ: "Housewife" }
+    ];
+    function renderProfiles(data) {
+        const grid = document.getElementById('profileGrid');
+        const noResults = document.getElementById('noResults');
+       
+        // Remove existing cards except noResults message
+        const cards = grid.querySelectorAll('.card');
+        cards.forEach(card => card.remove());
+        if (data.length === 0) {
+            noResults.style.display = 'block';
+            return;
+        }
+        noResults.style.display = 'none';
+        data.forEach(p => {
+            const card = document.createElement('div');
+            card.className = `card ${p.status}`;
+            card.innerHTML = `
+                <div class="card-header">
+                    <div class="name">${p.name}</div>
+                    <span class="status-badge">${p.status}</span>
+                </div>
+                <div class="details">
+                    <div class="info-row"><span class="label">Gender:</span><span class="value">${p.gender}</span></div>
+                    <div class="info-row"><span class="label">Father:</span><span class="value">${p.father}</span></div>
+                    <div class="info-row"><span class="label">Mother:</span><span class="value">${p.mother}</span></div>
+                    <div class="info-row"><span class="label">Birth Date:</span><span class="value">${p.dob}</span></div>
+                </div>
+                <div class="occ-badge">${p.occ}</div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+    function filterProfiles() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = profileData.filter(p =>
+            p.name.toLowerCase().includes(query) ||
+            p.occ.toLowerCase().includes(query) ||
+            p.status.toLowerCase().includes(query) ||
+            p.father.toLowerCase().includes(query)
+        );
+        renderProfiles(filtered);
+    }
+    // Initial Load
+    renderProfiles(profileData);
+</script>
+</body>
+</html>
