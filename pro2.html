@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ডিজিটাল ব্যাপারীবাড়ি</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f8f0;
+            color: #333;
+        }
+        header {
+            background-color: #2e8b57;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 10px;
+        }
+        .login-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        input[type="text"], input[type="password"] {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #2e8b57;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .emergency-btn {
+            background-color: #ff3333;
+            font-size: 24px;
+            padding: 20px;
+            width: 90%;
+            margin: 20px auto;
+            display: block;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .card h3 {
+            color: #2e8b57;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #2e8b57;
+            color: white;
+            margin-top: 40px;
+        }
+        @media (max-width: 600px) {
+            h1 { font-size: 24px; }
+            button { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>ডিজিটাল ব্যাপারীবাড়ি</h1>
+        <p>আমাদের বংশের সবাই একসাথে, সবসময় কাছে</p>
+    </header>
+
+    <div class="container">
+        <!-- লগইন সেকশন -->
+        <div class="login-section">
+            <h2>লগইন করুন</h2>
+            <input type="text" placeholder="মোবাইল নম্বর বা ইমেইল">
+            <input type="password" placeholder="পাসওয়ার্ড">
+            <button>লগইন</button>
+            <p>নতুন? <a href="#">রেজিস্টার করুন</a></p>
+        </div>
+
+        <!-- জরুরি হেল্প বাটন -->
+        <button class="emergency-btn">জরুরি সাহায্য দরকার! (কল/মেসেজ করুন)</button>
+
+        <!-- সব ফিচারের কার্ড -->
+        <h2 style="text-align: center;">আমাদের সেবা</h2>
+        <div class="features">
+            <div class="card">
+                <h3>জরুরি কন্টাক্ট</h3>
+                <p>কে কোথায় আছে, কার কাছে সাহায্য আছে</p>
+                <button>দেখুন</button>
+            </div>
+            <div class="card">
+                <h3>ব্লাড/মেডিসিন শেয়ার</h3>
+                <p>রক্ত বা ওষুধ লাগলে খুঁজে নিন</p>
+                <button>দেখুন</button>
+            </div>
+            <div class="card">
+                <h3>কৃষি সাহায্য</h3>
+                <p>ফসলের সমস্যা? পরামর্শ নিন</p>
+                <button>দেখুন</button>
+            </div>
+            <div class="card">
+                <h3>ফ্যামিলি মার্কেট</h3>
+                <p>বাড়ির জিনিস কিনুন-বেচুন</p>
+                <button>দেখুন</button>
+            </div>
+            <div class="card">
+                <h3>ফ্যামিলি ট্রি</h3>
+                <p>কে কার আত্মীয় দেখুন</p>
+                <button>দেখুন</button>
+            </div>
+            <div class="card">
+                <h3>ভয়েস চ্যাট/মেসেজ</h3>
+                <p>কথা বলে মেসেজ পাঠান</p>
+                <button>দেখুন</button>
+            </div>
+            <div class="card">
+                <h3>ফ্যামিলি ফান্ড</h3>
+                <p>সবাই মিলে সাহায্যের টাকা জমান</p>
+                <button>দেখুন</button>
+            </div>
+            <div class="card">
+                <h3>বিয়ের খবর</h3>
+                <p>বিয়ের প্রস্তাব বা খবর শেয়ার</p>
+                <button>দেখুন</button>
+            </div>
+            <div class="card">
+                <h3>পুরনো ছবি আর্কাইভ</h3>
+                <p>দাদা-নানার সময়ের ছবি দেখুন</p>
+                <button>দেখুন</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>ডিজিটাল ব্যাপারীবাড়ি © ২০২৬ | সবাই মিলে চলি</p>
+    </footer>
+</body>
+</html>
